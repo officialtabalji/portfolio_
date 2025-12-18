@@ -1,6 +1,64 @@
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
+import emailjs from "@emailjs/browser";
 
 export default function Contact() {
+    const formRef = useRef();
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        message: "",
+    });
+
+    const [loading, setLoading] = useState(false);
+
+    const handleChange = (e) => {
+        const { target } = e;
+        const { name, value } = target;
+
+        setForm({
+            ...form,
+            [name]: value,
+        });
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setLoading(true);
+
+        emailjs
+            .send(
+                import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
+                import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+                {
+                    from_name: form.name,
+                    to_name: "Shreya Majik",
+                    from_email: form.email,
+                    to_email: "shreyamajik123@gmail.com",
+                    message: form.message,
+                },
+                import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+            )
+            .then(
+                () => {
+                    setLoading(false);
+                    alert("Thank you. I will get back to you as soon as possible.");
+
+                    setForm({
+                        name: "",
+                        email: "",
+                        message: "",
+                    });
+                },
+                (error) => {
+                    setLoading(false);
+                    console.error(error);
+
+                    alert("Ahh, something went wrong. Please try again.");
+                }
+            );
+    };
+
     return (
         <section id="contact" className="min-h-screen py-20 px-4 md:px-12 flex flex-col items-center justify-center relative">
 
@@ -32,33 +90,52 @@ export default function Contact() {
                     </div>
                 </div>
 
-                <form className="space-y-6">
+                <form
+                    ref={formRef}
+                    onSubmit={handleSubmit}
+                    className="space-y-6"
+                >
                     <div>
                         <label className="block text-sm font-medium text-gray-400 mb-2">Name</label>
                         <input
                             type="text"
+                            name="name"
+                            value={form.name}
+                            onChange={handleChange}
                             className="w-full bg-black/30 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-electric-blue focus:shadow-neon-blue transition-all"
                             placeholder="Your name"
+                            required
                         />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-400 mb-2">Email</label>
                         <input
                             type="email"
+                            name="email"
+                            value={form.email}
+                            onChange={handleChange}
                             className="w-full bg-black/30 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-electric-blue focus:shadow-neon-blue transition-all"
                             placeholder="youremail@gmail.com"
+                            required
                         />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-400 mb-2">Message</label>
                         <textarea
                             rows="4"
+                            name="message"
+                            value={form.message}
+                            onChange={handleChange}
                             className="w-full bg-black/30 border border-white/10 rounded-lg p-3 text-white focus:outline-none focus:border-electric-blue focus:shadow-neon-blue transition-all"
                             placeholder="Tell me about your project..."
+                            required
                         />
                     </div>
-                    <button className="w-full py-3 bg-gradient-to-r from-electric-blue to-tech-purple rounded-lg font-bold text-white hover:opacity-90 transition-opacity">
-                        Send Message
+                    <button
+                        type="submit"
+                        className="w-full py-3 bg-gradient-to-r from-electric-blue to-tech-purple rounded-lg font-bold text-white hover:opacity-90 transition-opacity"
+                    >
+                        {loading ? "Sending..." : "Send Message"}
                     </button>
                 </form>
             </motion.div>

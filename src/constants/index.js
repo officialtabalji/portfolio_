@@ -21,7 +21,7 @@ export const projects = [
         github: "https://github.com/officialtabalji/nitg-quickqueue"
     },
     {
-        title: "AI Police Helpdesk",
+        title: "Goa Police Helpdesk",
         description: "Automated FIR filing assistance using NLP and sentiment analysis.",
         tech: ["Python", "Flask", "OpenAI API"],
         image: "/police.png",
